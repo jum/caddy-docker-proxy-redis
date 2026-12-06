@@ -1,6 +1,9 @@
 #!/bin/sh
-if test -t 0
-then
-	ARGS=-t
+TTY_ARGS=""
+if [ -t 0 ]; then
+	TTY_ARGS="-i"
+	if [ -t 1 ]; then
+		TTY_ARGS="-it"
+	fi
 fi
-docker exec -i $ARGS postgres sh -c "exec psql -U postgres $*"
+exec docker exec $TTY_ARGS postgres psql -U postgres  "$@"
