@@ -23,19 +23,14 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: jumager/caddy
-      - name: Set caddy version
-        id: caddy_version
-        run: |
-          if test ${{ github.ref_name }} = master; then echo "version=master" >> $GITHUB_OUTPUT; else echo "version=latest" >> $GITHUB_OUTPUT; fi
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
+          file: Dockerfile.${{github.ref_name}}
           push: ${{ github.event_name != 'pull_request' }}
           platforms: linux/amd64,linux/arm64
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          build-args: |
-            CADDY_VERSION=${{ steps.caddy_version.outputs.version }}
           #cache-from: type=gha
           #cache-to: type=gha,mode=max
       - name: Send Webhook Notification
