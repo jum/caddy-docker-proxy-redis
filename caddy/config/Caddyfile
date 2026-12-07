@@ -4,6 +4,7 @@
 	acme_dns cloudflare {env.CF_API_KEY}
 	auto_https disable_redirects
     default_sni {$CADDY_HOST}
+    key_type p384
     storage redis {
         host "{env.CADDY_REDIS_HOST}"
     }
