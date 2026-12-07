@@ -1,17 +1,17 @@
 {
     email user@example.org
     cert_issuer acme
-	acme_dns cloudflare {env.CF_API_KEY}
-	auto_https disable_redirects
+    acme_dns cloudflare {env.CF_API_KEY}
+    auto_https disable_redirects
     default_sni {$CADDY_HOST}
     key_type p384
     storage redis {
         host "{env.CADDY_REDIS_HOST}"
     }
-	log {
-		level INFO
-	}
-	order simpletrace first
+    log {
+	    level INFO
+    }
+    order simpletrace first
 }
 
 (defaulthdr) {
@@ -19,7 +19,7 @@
         Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
         -Server
     }
-	encode zstd gzip
+    encode zstd gzip
     log
     simpletrace {
         format stackdriver
@@ -27,83 +27,83 @@
 }
 
 (robots) {
-	import defaulthdr
-	handle_path /robots.txt {
-	    file_server * {
-	    	root /data/web/robots/robots.txt
-	    }
+    import defaulthdr
+    handle_path /robots.txt {
+	file_server * {
+	    root /data/web/robots/robots.txt
 	}
+    }
 }
 
 (norobots) {
-        import defaulthdr
-        handle_path /robots.txt {
-                file_server * {
-                        root /data/robots/norobots.txt
-                }
-        }
+    import defaulthdr
+    handle_path /robots.txt {
+	file_server * {
+		root /data/robots/norobots.txt
+	}
+    }
 }
 
 (naked) {
-        import defaulthdr
-        redir https://www.{host}{uri} 308
+    import defaulthdr
+    redir https://www.{host}{uri} 308
 }
 
 (nextcloud) {
-	import robots
-	@gatus {
-		header "User-Agent" "Gatus*"
-		path /status.php
-	}
-	log_skip @gatus
-	root * /var/www/html
-	file_server
-	redir /.well-known/carddav /remote.php/dav 301
-        redir /.well-known/caldav /remote.php/dav 301
-        redir /.well-known/* /index.php{uri} 301
-        redir /remote/* /remote.php{uri} 301
-	header {
-                Strict-Transport-Security max-age=31536000
-                Permissions-Policy interest-cohort=()
-                X-Content-Type-Options nosniff
-                X-Frame-Options SAMEORIGIN
-                Referrer-Policy no-referrer
-                X-XSS-Protection "1; mode=block"
-                X-Permitted-Cross-Domain-Policies none
-                X-Robots-Tag "noindex, nofollow"
-                -X-Powered-By
-        }
-	php_fastcgi {args[:]} {
-		env front_controller_active true
-                env modHeadersAvailable true
-	}
-	@forbidden {
-                path /build/* /tests/* /config/* /lib/* /3rdparty/* /templates/* /data/*
-                path /autotest* /occ* /issue* /indie* /db_* /console*
-                not path /.well-known/*
-        }
-        error @forbidden 404
-	@immutable {
-                path *.css *.js *.mjs *.svg *.gif *.png *.jpg *.ico *.wasm *.tflite
-                query v=*
-        }
-        header @immutable Cache-Control "max-age=15778463, immutable"
-        @static {
-                path *.css *.js *.mjs *.svg *.gif *.png *.jpg *.ico *.wasm *.tflite
-                not query v=*
-        }
-        header @static Cache-Control "max-age=15778463"
-        @woff2 path *.woff2
-        header @woff2 Cache-Control "max-age=604800"
+    import robots
+    @gatus {
+	header "User-Agent" "Gatus*"
+	path /status.php
+    }
+    log_skip @gatus
+    root * /var/www/html
+    file_server
+    redir /.well-known/carddav /remote.php/dav 301
+    redir /.well-known/caldav /remote.php/dav 301
+    redir /.well-known/* /index.php{uri} 301
+    redir /remote/* /remote.php{uri} 301
+    header {
+	Strict-Transport-Security max-age=31536000
+	Permissions-Policy interest-cohort=()
+	X-Content-Type-Options nosniff
+	X-Frame-Options SAMEORIGIN
+	Referrer-Policy no-referrer
+	X-XSS-Protection "1; mode=block"
+	X-Permitted-Cross-Domain-Policies none
+	X-Robots-Tag "noindex, nofollow"
+	-X-Powered-By
+    }
+    php_fastcgi {args[:]} {
+	env front_controller_active true
+	env modHeadersAvailable true
+    }
+    @forbidden {
+	path /build/* /tests/* /config/* /lib/* /3rdparty/* /templates/* /data/*
+	path /autotest* /occ* /issue* /indie* /db_* /console*
+	not path /.well-known/*
+    }
+    error @forbidden 404
+    @immutable {
+	path *.css *.js *.mjs *.svg *.gif *.png *.jpg *.ico *.wasm *.tflite
+	query v=*
+    }
+    header @immutable Cache-Control "max-age=15778463, immutable"
+    @static {
+	path *.css *.js *.mjs *.svg *.gif *.png *.jpg *.ico *.wasm *.tflite
+	not query v=*
+    }
+    header @static Cache-Control "max-age=15778463"
+    @woff2 path *.woff2
+    header @woff2 Cache-Control "max-age=604800"
 }
 
 {env.CADDY_TAILNET_HOST} {
-        import defaulthdr
-        log_skip /health
-        handle /health {
-                respond "{\"status\":\"up\"}"
-        }
-        handle_errors {
-                respond "{uri}: {http.error.status_code} {http.error.status_text}" {http.error.status_code}
-        }
+    import defaulthdr
+    log_skip /health
+    handle /health {
+	respond "{\"status\":\"up\"}"
+    }
+    handle_errors {
+	respond "{uri}: {http.error.status_code} {http.error.status_text}" {http.error.status_code}
+    }
 }
