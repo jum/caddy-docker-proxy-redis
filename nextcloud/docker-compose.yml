@@ -7,10 +7,9 @@ services:
     volumes:
       - /data/nextcloud:/var/www/html
       - ./docker.conf:/usr/local/etc/php-fpm.d/xxdocker.conf
-      - ./php-session-gc.ini:/usr/local/etc/php/conf.d/php-session-gc.ini
+      - ./php-session.ini:/usr/local/etc/php/conf.d/php-session.ini
       - ./opcache-recommended.ini:/usr/local/etc/php/conf.d/opcache-recommended.ini
     environment:
-      REDIS_HOST: redis
       POSTGRES_DB: nextcloud
       POSTGRES_USER: nextcloud
       POSTGRES_PASSWORD: redacted
