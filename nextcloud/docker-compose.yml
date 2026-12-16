@@ -21,7 +21,7 @@ services:
   notify_push:
     container_name: notify_push
     restart: always
-    image: jumager/notify_push:local_deploy
+    image: ghcr.io/nextcloud/notify_push:latest
     volumes:
       - /run/containers:/run/containers
     environment:
